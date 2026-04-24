@@ -53,8 +53,7 @@ def patch_default_formatter_class(
 
         @functools.wraps(method)
         def wrapper(*args, **kwargs):
-            kwargs.setdefault("formatter_class", formatter_class)
-            return method(*args, **kwargs)
+            pass
 
         setattr(cls, method_name, wrapper)
         return cls

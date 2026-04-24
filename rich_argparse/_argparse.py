@@ -107,19 +107,17 @@ class RichHelpFormatter(argparse.HelpFormatter):
 
     @property
     def console(self) -> r.Console:
-        if self._console is None:
-            self._console = r.Console()
-        return self._console
+        pass
 
     @console.setter
     def console(self, console: r.Console) -> None:
-        self._console = console
+        pass
 
     if sys.version_info >= (3, 14):  # pragma: >=3.14 cover
 
         def _set_color(self, color: bool, *args, **kwargs) -> None:
             # Override to disable color setting in argparse.HelpFormatter for Python 3.14+
-            return super()._set_color(False, *args, **kwargs)
+            pass
 
     class _Section(argparse.HelpFormatter._Section):
         def __init__(
@@ -135,43 +133,10 @@ class RichHelpFormatter(argparse.HelpFormatter):
                 parent.rich_items.append(self)
 
         def _render_items(self, console: r.Console, options: r.ConsoleOptions) -> r.RenderResult:
-            if not self.rich_items:
-                return
-            generated_options = options.update(no_wrap=True, overflow="ignore")
-            new_line = r.Segment.line()
-            for item in self.rich_items:
-                if isinstance(item, RichHelpFormatter._Section):
-                    yield from console.render(item, options)
-                elif isinstance(item, r.Padding):  # user added rich renderable
-                    yield from console.render(item, options)
-                    yield new_line
-                else:  # argparse generated rich renderable
-                    yield from console.render(item, generated_options)
+            pass
 
         def _render_actions(self, console: r.Console, options: r.ConsoleOptions) -> r.RenderResult:
-            if not self.rich_actions:
-                return
-            options = options.update(no_wrap=True, overflow="ignore")
-            help_pos = min(self.formatter._action_max_length + 2, self.formatter._max_help_position)
-            help_width = max(self.formatter._width - help_pos, 11)
-            indent = r.Text(" " * help_pos)
-            for action_header, action_help in self.rich_actions:
-                if not action_help:
-                    # no help, yield the header and finish
-                    yield from console.render(action_header, options)
-                    continue
-                action_help_lines = self.formatter._rich_split_lines(action_help, help_width)
-                if len(action_header) > help_pos - 2:
-                    # the header is too long, put it on its own line
-                    yield from console.render(action_header, options)
-                    action_header = indent
-                action_header.set_length(help_pos)
-                action_help_lines[0].rstrip()
-                yield from console.render(action_header + action_help_lines[0], options)
-                for line in action_help_lines[1:]:
-                    line.rstrip()
-                    yield from console.render(indent + line, options)
-            yield ""
+            pass
 
         def __rich_console__(self, console: r.Console, options: r.ConsoleOptions) -> r.RenderResult:
             if not self.rich_items and not self.rich_actions:
@@ -201,16 +166,10 @@ class RichHelpFormatter(argparse.HelpFormatter):
                     add_empty_line = True
 
     def add_text(self, text: r.RenderableType | None) -> None:
-        if text is argparse.SUPPRESS or text is None:
-            return
-        elif isinstance(text, str):
-            self._current_section.rich_items.append(self._rich_format_text(text))
-        else:
-            self.add_renderable(text)
+        pass
 
     def add_renderable(self, renderable: r.RenderableType) -> None:
-        padded = r.Padding.indent(renderable, self._current_indent)
-        self._current_section.rich_items.append(padded)
+        pass
 
     def add_usage(
         self,
@@ -219,39 +178,7 @@ class RichHelpFormatter(argparse.HelpFormatter):
         groups: Iterable[_MutuallyExclusiveGroup],
         prefix: str | None = None,
     ) -> None:
-        if usage is argparse.SUPPRESS:
-            return
-        if prefix is None:
-            prefix = self._format_usage(usage="", actions=(), groups=(), prefix=None).rstrip("\n")
-        prefix = _strip_codes(prefix)
-        prefix_end = ": " if prefix.endswith(": ") else ""
-        prefix = prefix[: len(prefix) - len(prefix_end)]
-        prefix = type(self).group_name_formatter(prefix) + prefix_end
-
-        usage_spans = [r.Span(0, len(prefix.rstrip()), "argparse.groups")]
-        usage_text = _strip_codes(self._format_usage(usage, actions, groups, prefix=prefix))
-        if usage is None:  # get colour spans for generated usage
-            prog = _strip_codes(f"{self._prog}")
-            if actions:
-                prog_start = usage_text.index(prog, len(prefix))
-                usage_spans.append(r.Span(prog_start, prog_start + len(prog), "argparse.prog"))
-            actions_start = len(prefix) + len(prog) + 1
-            try:
-                spans = list(self._rich_usage_spans(usage_text, actions_start, actions=actions))
-            except ValueError:
-                spans = []
-            usage_spans.extend(spans)
-            rich_usage = r.Text(usage_text)
-        elif self.usage_markup:  # treat user provided usage as markup
-            usage_spans.extend(self._rich_prog_spans(prefix + r.Text.from_markup(usage).plain))
-            rich_usage = r.Text.from_markup(usage_text)
-            usage_spans.extend(rich_usage.spans)
-            rich_usage.spans.clear()
-        else:  # treat user provided usage as plain text
-            usage_spans.extend(self._rich_prog_spans(prefix + usage))
-            rich_usage = r.Text(usage_text)
-        rich_usage.spans.extend(usage_spans)
-        self._root_section.rich_items.append(rich_usage)
+        pass
 
     def add_argument(self, action: Action) -> None:
         super().add_argument(action)
@@ -259,72 +186,18 @@ class RichHelpFormatter(argparse.HelpFormatter):
             self._current_section.rich_actions.extend(self._rich_format_action(action))
 
     def format_help(self) -> str:
-        with self.console.capture() as capture:
-            self.console.print(self, crop=False)
-        return _fix_legacy_win_text(self.console, capture.get())
+        pass
 
     # ===============
     # Utility methods
     # ===============
     def _rich_prog_spans(self, usage: str) -> Iterator[r.Span]:
-        if "%(prog)" not in usage:
-            return
-        params = {"prog": self._prog}
-        formatted_usage = ""
-        last = 0
-        for m in self._printf_style_pattern.finditer(usage):
-            start, end = m.span()
-            formatted_usage += usage[last:start]
-            sub = usage[start:end] % params
-            prog_start = len(formatted_usage)
-            prog_end = prog_start + len(sub)
-            formatted_usage += sub
-            last = end
-            yield r.Span(prog_start, prog_end, "argparse.prog")
+        pass
 
     def _rich_usage_spans(
         self, text: str, start: int, actions: Iterable[Action]
     ) -> Iterator[r.Span]:
-        options: list[Action] = []
-        positionals: list[Action] = []
-        for action in actions:
-            if action.help is not argparse.SUPPRESS:
-                options.append(action) if action.option_strings else positionals.append(action)
-        pos = start
-
-        def find_span(_string: str) -> tuple[int, int]:
-            stripped = _strip_codes(_string)
-            _start = text.index(stripped, pos)
-            _end = _start + len(stripped)
-            return _start, _end
-
-        for action in options:  # start with the options
-            usage = action.format_usage()
-            if isinstance(action, argparse.BooleanOptionalAction):
-                for option_string in action.option_strings:
-                    start, end = find_span(option_string)
-                    yield r.Span(start, end, "argparse.args")
-                    pos = end + 1
-                continue
-            start, end = find_span(usage)
-            yield r.Span(start, end, "argparse.args")
-            pos = end + 1
-            if action.nargs != 0:
-                default_metavar = self._get_default_metavar_for_optional(action)
-                for metavar_part, colorize in self._rich_metavar_parts(action, default_metavar):
-                    start, end = find_span(metavar_part)
-                    if colorize:
-                        yield r.Span(start, end, "argparse.metavar")
-                    pos = end
-            pos = end + 1
-        for action in positionals:  # positionals come at the end
-            default_metavar = self._get_default_metavar_for_positional(action)
-            for metavar_part, colorize in self._rich_metavar_parts(action, default_metavar):
-                start, end = find_span(metavar_part)
-                if colorize:
-                    yield r.Span(start, end, "argparse.args")
-                pos = end
-            pos = end + 1
+        pass
 
     def _rich_metavar_parts(
         self, action: Action, default_metavar: str
@@ -399,15 +272,7 @@ class RichHelpFormatter(argparse.HelpFormatter):
 
     def _rich_whitespace_sub(self, text: r.Text) -> r.Text:
         # do this `self._whitespace_matcher.sub(' ', text).strip()` but text is Text
-        spans = [m.span() for m in self._whitespace_matcher.finditer(text.plain)]
-        for start, end in reversed(spans):
-            if end - start > 1:  # slow path
-                space = text[start : start + 1]
-                space.plain = " "
-                text = text[:start] + space + text[end:]
-            else:  # performance shortcut
-                text.plain = text.plain[:start] + " " + text.plain[end:]
-        return rich_strip(text)
+        pass
 
     # =====================================
     # Rich version of HelpFormatter methods
@@ -482,18 +347,7 @@ class RichHelpFormatter(argparse.HelpFormatter):
         return rich_help
 
     def _rich_format_text(self, text: str) -> r.Text:
-        if "%(prog)" in text:
-            text = text % {"prog": r.escape(self._prog)}
-        rich_text = (
-            r.Text.from_markup(text, style="argparse.text")
-            if self.text_markup
-            else r.Text(text, style="argparse.text")
-        )
-        for highlight in self.highlights:
-            rich_text.highlight_regex(highlight, style_prefix="argparse.")
-        text_width = max(self._width - self._current_indent * 2, 11)
-        indent = r.Text(" " * self._current_indent)
-        return self._rich_fill_text(rich_text, text_width, indent)
+        pass
 
     def _rich_format_action(self, action: Action) -> Iterator[tuple[r.Text, r.Text | None]]:
         header = self._rich_format_action_invocation(action)
@@ -519,24 +373,24 @@ class RichHelpFormatter(argparse.HelpFormatter):
             return action_header
 
     def _rich_split_lines(self, text: r.Text, width: int) -> r.Lines:
-        return rich_wrap(self.console, self._rich_whitespace_sub(text), width)
+        pass
 
     def _rich_fill_text(self, text: r.Text, width: int, indent: r.Text) -> r.Text:
-        return rich_fill(self.console, self._rich_whitespace_sub(text), width, indent) + "\n\n"
+        pass
 
 
 class RawDescriptionRichHelpFormatter(RichHelpFormatter):
     """Rich help message formatter which retains any formatting in descriptions."""
 
     def _rich_fill_text(self, text: r.Text, width: int, indent: r.Text) -> r.Text:
-        return r.Text("\n").join(indent + line for line in text.split()) + "\n\n"
+        pass
 
 
 class RawTextRichHelpFormatter(RawDescriptionRichHelpFormatter):
     """Rich help message formatter which retains formatting of all help text."""
 
     def _rich_split_lines(self, text: r.Text, width: int) -> r.Lines:
-        return text.split()
+        pass
 
 
 class ArgumentDefaultsRichHelpFormatter(argparse.ArgumentDefaultsHelpFormatter, RichHelpFormatter):

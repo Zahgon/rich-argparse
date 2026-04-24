@@ -32,8 +32,4 @@ def richify_command_line_help(
     Note that this function only changes the **default** formatter class of commands. User commands
     can still override the default by explicitly setting a formatter class.
     """
-    from django.core.management.base import BaseCommand
-
-    _patch_default_formatter_class(
-        BaseCommand, formatter_class=formatter_class, method_name="create_parser"
-    )
+    pass
